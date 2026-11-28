@@ -35,13 +35,39 @@ if st.button('Evaluate suitability',type='primary',use_container_width=True):
    st.progress(result['matching_score']/100)
    left,right=st.columns(2)
    with left:
-    st.markdown('**Matched skills**'); st.write(result['matched_skills'] or 'None recognized')
-    st.markdown('**Missing recognized skills**'); st.write(result['missing_mandatory_requirements'] or 'None detected')
+    st.markdown('**Matched skills**')
+    if result['matched_skills']:
+     for skill in result['matched_skills']:
+      st.markdown(f"- {skill}")
+    else:
+     st.write('None recognized')
+
+    st.markdown('**Missing recognized skills**')
+    if result['missing_mandatory_requirements']:
+     for skill in result['missing_mandatory_requirements']:
+      st.markdown(f"- {skill}")
+    else:
+     st.write('None detected')
+
    with right:
-    st.markdown('**Experience assessment**'); st.write(result['experience_assessment'])
-    st.markdown('**Qualification assessment**'); st.write(result['qualification_assessment'])
-   st.markdown('**Why this prediction?**'); [st.write('• '+x) for x in result['prediction_explanation']]
-   st.markdown('**Limitations / caution**'); [st.warning(x) for x in result['caveats']]
-   st.download_button('Download result JSON',data=__import__('json').dumps(result,indent=2),file_name='candidate_match_result.json',mime='application/json')
+    st.markdown('**Experience assessment**')
+    st.write(result['experience_assessment'])
+    st.markdown('**Qualification assessment**')
+    st.write(result['qualification_assessment'])
+
+   st.markdown('**Why this prediction?**')
+   for x in result['prediction_explanation']:
+    st.write(f'• {x}')
+
+   st.markdown('**Limitations / caution**')
+   for x in result['caveats']:
+    st.warning(x)
+
+   st.download_button(
+    'Download result JSON',
+    data=__import__('json').dumps(result,indent=2),
+    file_name='candidate_match_result.json',
+    mime='application/json'
+   )
   except FileNotFoundError as e: st.error(str(e))
   except Exception as e: st.exception(e)
